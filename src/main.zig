@@ -11,12 +11,23 @@ fn inputPath(day: usize, buffer: []u8) ![]const u8 {
     return std.fmt.bufPrint(buffer, "src/day{d}/input.txt", .{day + 1});
 }
 
-fn solve(day: usize, part: usize, input: []const u8) !?i64 {
+const Answer = union(enum) {
+    number: i64,
+    point: @import("day7/part1.zig").Point,
+
+    fn from(result: anytype) ?Answer {
+        const value = result orelse return null;
+        if (@TypeOf(value) == i64) return .{ .number = value };
+        return .{ .point = value };
+    }
+};
+
+fn solve(day: usize, part: usize, input: []const u8) !?Answer {
     inline for (days, 0..) |module, i| {
         if (day == i) {
             return switch (part) {
-                0 => module.part1.solve(input),
-                1 => module.part2.solve(input),
+                0 => Answer.from(try module.part1.solve(input)),
+                1 => Answer.from(try module.part2.solve(input)),
                 else => error.OutOfRange,
             };
         }
@@ -43,7 +54,10 @@ pub fn main(init: std.process.Init) !void {
     const out = &stdout.interface;
     try out.print("Day {d}, part {d}: ", .{ day + 1, part + 1 });
     if (answer) |value| {
-        try out.print("{d}\n", .{value});
+        switch (value) {
+            .number => |n| try out.print("{d}\n", .{n}),
+            .point => |p| try out.print("{d},{d}\n", .{ p.x, p.y }),
+        }
     } else {
         try out.writeAll("not implemented\n");
     }
