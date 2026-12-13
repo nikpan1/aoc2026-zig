@@ -13,11 +13,13 @@ fn inputPath(day: usize, buffer: []u8) ![]const u8 {
 
 const Answer = union(enum) {
     number: i64,
+    text: []u8,
     point: @import("day7/part1.zig").Point,
 
     fn from(result: anytype) ?Answer {
         const value = result orelse return null;
         if (@TypeOf(value) == i64) return .{ .number = value };
+        if (@TypeOf(value) == []u8) return .{ .text = value };
         return .{ .point = value };
     }
 };
@@ -48,6 +50,9 @@ pub fn main(init: std.process.Init) !void {
     const path = if (args.len > 3) args[3] else try inputPath(day, &path_buffer);
     const input = try std.Io.Dir.cwd().readFileAlloc(init.io, path, arena, .unlimited);
     const answer = try solve(day, part, input);
+    defer if (answer) |value| {
+        if (value == .text) std.heap.page_allocator.free(value.text);
+    };
 
     var buffer: [4096]u8 = undefined;
     var stdout = std.Io.File.Writer.init(.stdout(), init.io, &buffer);
@@ -56,6 +61,7 @@ pub fn main(init: std.process.Init) !void {
     if (answer) |value| {
         switch (value) {
             .number => |n| try out.print("{d}\n", .{n}),
+            .text => |text| try out.print("{s}\n", .{text}),
             .point => |p| try out.print("{d},{d}\n", .{ p.x, p.y }),
         }
     } else {
