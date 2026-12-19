@@ -34,3 +34,7 @@ files and pass the path as the third argument.
 
 Add Zig tests alongside each solution in the corresponding part file.
 Run `zig build test` to check the runner and the puzzle modules.
+
+---
+
+**My previous Advent of Code attempts** · [2025](https://github.com/nikpan1/aoc2025-rust) · [2024](https://github.com/nikpan1/advent-of-code-2024) · [2023](https://github.com/nikpan1/advent-of-code-2023)
